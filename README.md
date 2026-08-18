@@ -1,4 +1,4 @@
-# Clase 11 — Concurrencia: repartir sin compartir
+# Ejercicio 11 — Concurrencia: repartir sin compartir
 
 Fundamentos de Programación Funcional y Concurrente
 Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle
