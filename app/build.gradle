@@ -12,7 +12,7 @@ plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     id 'application'
   
-    id("com.github.alisiikh.scalastyle") version "3.5.0"
+    id("io.github.cosmicsilence.scalafix") version "0.2.4"
 }
 //Aumentar la memoria de jvm a 1GB para las tareas build, run y test 
 tasks.withType(ScalaCompile) {
@@ -33,26 +33,31 @@ tasks.withType(JavaExec) {
     jvmArgs += ["-Xss8m","-Xmx2g"]
 }
 
+// Un solo estilo en el curso: llaves y paréntesis en if y for.
+tasks.withType(ScalaCompile) {
+    scalaCompileOptions.additionalParameters = (scalaCompileOptions.additionalParameters ?: []) + ["-no-indent", "-old-syntax"]
+}
+
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
 }
 
 dependencies {
-    // Use Scala 2.13 in our library project
-    implementation 'org.scala-lang:scala-library:2.13.11'
+    // Scala 3.9, la versión LTS
+    implementation 'org.scala-lang:scala3-library_3:3.9.0'
 
     // This dependency is used by the application.
     implementation 'com.google.guava:guava:32.1.1-jre'
-    implementation 'com.storm-enroute:scalameter-core_2.13:0.21'
-    implementation group: 'org.scala-lang.modules', name: 'scala-parallel-collections_2.13', version: '1.0.4'
+    implementation 'io.github.hughsimpson:scalameter-core_3:0.22.1'
+    implementation group: 'org.scala-lang.modules', name: 'scala-parallel-collections_3', version: '1.0.4'
     // Use Scalatest for testing our library
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.scalatest:scalatest_2.13:3.2.16'
-    testImplementation 'org.scalatestplus:junit-4-13_2.13:3.2.2.0'
+    testImplementation 'org.scalatest:scalatest_3:3.2.19'
+    testImplementation 'org.scalatestplus:junit-4-13_3:3.2.19.0'
 
     // Need scala-xml at test runtime
-    testRuntimeOnly 'org.scala-lang.modules:scala-xml_2.13:1.2.0'
+    testRuntimeOnly 'org.scala-lang.modules:scala-xml_3:2.1.0'
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -70,5 +75,5 @@ application {
 // Las reglas del curso —sin var, sin while, sin return— se revisan antes de
 // correr las pruebas. Un programa que las rompe no llega a las pruebas.
 tasks.named('test') {
-    dependsOn 'scalastyleCheck'
+    dependsOn 'checkScalafix'
 }
